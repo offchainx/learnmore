@@ -172,4 +172,6 @@
 
 | 2026-10-01 | Learnbank.ai 六项官网精修 | 首屏手机三版、4 秒自动轮播、共用灵动岛 iPhone、响应式家长场景、页脚与 Cookie 对比度 | ESLint、TypeScript、生产构建；轮播暂停/恢复、微课判题与 320–3840px 验收通过；Preview 与 Production Ready，learnbank.ai 已复核 | CSS 外框保留界面文字，家长照片去文字后用 HTML 排版 | 本地开发字体解析失败，webpack 暴露旧全局 CSS module 规则；移到 globals 保持视觉，生产构建通过 | 不改字体/英文/暗色，不改 App 业务/数据库 | 最新实机截图与真实 iPhone 触摸复核仍单列待办 |
 
+| 2026-10-06 | 接入 Vercel Web Analytics | Vercel 项目级 Analytics 已开启但没收到数据，因为网站代码里没挂追踪脚本，需要加 @vercel/analytics 并挂 <Analytics /> | pnpm add @vercel/analytics，layout.tsx 里跟 <SpeedInsights /> 并列挂 <Analytics />，tsc --noEmit 通过 | 直接复用现有 SpeedInsights 的挂载位置和写法 | - | - | 部署后到 Vercel Analytics 面板确认开始有真实访问数据 |
+
 ## 约束

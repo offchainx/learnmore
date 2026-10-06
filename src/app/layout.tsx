@@ -12,6 +12,7 @@ import { PolyfillsLoader } from '@/components/polyfills/PolyfillsLoader'
 import { CookieConsent } from '@/components/layout/CookieConsent'
 import { FeedbackWidget } from '@/components/support/FeedbackWidget'
 import { fonts } from '@/lib/fonts'
+import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import Script from 'next/script'
 import { getBrowserWarningSuppressorScript } from '@/lib/suppress-warnings'
@@ -96,6 +97,7 @@ export default function RootLayout({
         <CookieConsent />
         <Toaster />
         <Sonner position="top-center" />
+        <Analytics />
         <SpeedInsights />
       </body>
     </html>
