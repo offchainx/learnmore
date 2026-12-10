@@ -17,7 +17,7 @@ const { mockPrisma } = vi.hoisted(() => ({
 }))
 
 vi.mock('@/lib/stripe', () => ({
-  stripe: mockStripe,
+  getStripe: () => mockStripe,
 }))
 
 vi.mock('@/lib/prisma', () => ({

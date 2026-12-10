@@ -4,7 +4,13 @@ const process = require('node:process')
 const dotenv = require('dotenv')
 const { createClient } = require('@supabase/supabase-js')
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env.local') })
+dotenv.config({ path: [path.resolve(process.cwd(), '.env.local'), path.resolve(process.cwd(), '.env')] })
+
+const password = process.env.T021_STUDENT_PASSWORD
+if (!password) {
+  console.error('Missing T021_STUDENT_PASSWORD')
+  process.exit(1)
+}
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -105,7 +111,6 @@ async function sendWebhook(eventPayload) {
 
 async function createTempAuthUser(prefix, role) {
   const email = `${prefix}-${Date.now()}@learnmore.test`
-  const password = 'Password123!'
 
   const { data, error } = await supabase.auth.admin.createUser({
     email,

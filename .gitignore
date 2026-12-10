@@ -55,4 +55,6 @@ tsconfig.tsbuildinfo
 # env files
 .env
 .env.*
+.envrc
 !.env.example
+.gemini/

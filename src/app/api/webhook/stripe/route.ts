@@ -8,7 +8,7 @@ import {
   SubscriptionTier,
 } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { stripe } from '@/lib/stripe';
+import { getStripe } from '@/lib/stripe';
 import { triggerReceiptNotification } from '@/actions/notification/triggers';
 import { runAfterTask } from '@/lib/server/run-after-task';
 import { recordReferralAttributionEvent } from '@/lib/referrals/attribution';
@@ -598,7 +598,7 @@ async function handleCheckoutSessionCompleted(event: Stripe.Event, session: Stri
 
   if (stripeSubscriptionId) {
     try {
-      stripeSubscription = await stripe.subscriptions.retrieve(stripeSubscriptionId);
+      stripeSubscription = await getStripe().subscriptions.retrieve(stripeSubscriptionId);
     } catch (error) {
       console.error('[Webhook] failed to fetch subscription', error);
     }
@@ -759,7 +759,7 @@ async function handleInvoicePaymentSucceeded(event: Stripe.Event, invoice: Strip
 
   if (subscriptionId) {
     try {
-      invoiceSubscription = await stripe.subscriptions.retrieve(subscriptionId);
+      invoiceSubscription = await getStripe().subscriptions.retrieve(subscriptionId);
     } catch (error) {
       console.error('[Webhook] failed to fetch invoice subscription', error);
     }
@@ -1297,7 +1297,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+    event = Stripe.webhooks.constructEvent(body, signature, webhookSecret);
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     auditLog({

@@ -2,16 +2,22 @@ import 'dotenv/config'
 import { createClient } from '@supabase/supabase-js'
 import { PrismaClient } from '@prisma/client'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-const prisma = new PrismaClient()
-
 async function setup() {
-  const email = 'admin_ui_test@learnmore.com'
-  const password = 'Password123!'
-  
+  const email = process.env.ADMIN_EMAIL
+  const password = process.env.ADMIN_PASSWORD
+
+  if (!email || !password) {
+    if (!email) console.error('Missing ADMIN_EMAIL')
+    if (!password) console.error('Missing ADMIN_PASSWORD')
+    process.exit(1)
+  }
+
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  )
+  const prisma = new PrismaClient()
+
   const { data, error } = await supabase.auth.admin.createUser({
     email,
     password,
