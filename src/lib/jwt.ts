@@ -3,7 +3,6 @@
  * Story-046: 用户全生命周期管理后台 - Task B
  */
 
-import { randomBytes } from 'node:crypto'
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose'
 
 const processGlobal = globalThis as typeof globalThis & {
@@ -22,7 +21,7 @@ export function getJwtSecret(): Uint8Array {
 
   if (!processGlobal.learnMoreDevelopmentJwtSecret) {
     console.warn('Missing JWT_SECRET or SUPABASE_JWT_SECRET. Using a temporary development JWT key.')
-    processGlobal.learnMoreDevelopmentJwtSecret = randomBytes(32)
+    processGlobal.learnMoreDevelopmentJwtSecret = crypto.getRandomValues(new Uint8Array(32))
   }
 
   return processGlobal.learnMoreDevelopmentJwtSecret

@@ -1,9 +1,11 @@
-require('dotenv').config()
-
 const assert = require('node:assert/strict')
 const { createClient } = require('@supabase/supabase-js')
 const { PrismaClient, UserRole } = require('@prisma/client')
 const Stripe = require('stripe')
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load dotenv synchronously in this CommonJS entry point.
+const dotenv = require('dotenv')
+
+dotenv.config({ path: ['.env.local', '.env'], quiet: true })
 
 const password = process.env.T021_STUDENT_PASSWORD
 if (!password) {

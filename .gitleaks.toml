@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+paths = [
+  '''(^|/)\.next/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)coverage/''',
+]

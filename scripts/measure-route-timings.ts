@@ -5,7 +5,7 @@ import { chromium, type Page } from 'playwright'
 import { PrismaClient } from '@prisma/client'
 import dotenv from 'dotenv'
 
-dotenv.config({ path: '.env.local' })
+dotenv.config({ path: '.env.local', quiet: true })
 
 const OUT_DIR = '.codex/specs/2026-02-09-release-p0-public-paid/p0-05-sitewide-real-data-closeout'
 const JSON_OUT = path.join(OUT_DIR, 't-026-browser-route-timings.json')
@@ -161,13 +161,13 @@ async function measureRoute(page: Page, sample: RouteSample): Promise<RouteMetri
   }
 }
 
-async function login(page: Page) {
+async function login(page: Page, password: string) {
   await page.goto(`${BASE_URL}/login`, {
     waitUntil: 'domcontentloaded',
     timeout: 30000,
   })
   await page.fill('#email', 'admin_ui_test@learnmore.com')
-  await page.fill('#password', 'Password123!')
+  await page.fill('#password', password)
   await Promise.all([
     page.waitForURL(/\/dashboard/),
     page.getByRole('button', { name: '登录' }).click(),
@@ -197,6 +197,13 @@ function sortResults(results: RouteMetrics[]) {
 }
 
 async function main() {
+  const password = process.env.T021_STUDENT_PASSWORD
+  if (!password) {
+    console.error('T021_STUDENT_PASSWORD')
+    process.exitCode = 1
+    return
+  }
+
   const prisma = new PrismaClient()
   const samples = await getSamples(prisma)
   const headless = process.env.PW_HEADLESS !== 'false'
@@ -264,7 +271,7 @@ async function main() {
 
   const authContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const authPage = await authContext.newPage()
-  await login(authPage)
+  await login(authPage, password)
 
   await authPage.evaluate(({ examId }) => {
     const examQuestions = [
