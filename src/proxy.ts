@@ -1,11 +1,9 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
+import { getJwtSecret } from '@/lib/jwt'
 import { INTERNAL_AUTH_USER_ID_HEADER } from '@/lib/auth/request-context'
 
-const JWT_SECRET =
-  process.env.JWT_SECRET || process.env.SUPABASE_JWT_SECRET || 'fallback-secret-for-dev'
-const jwtSecret = new TextEncoder().encode(JWT_SECRET)
 const DEFAULT_POST_LOGIN_REDIRECT = '/dashboard'
 
 async function safeGetSupabaseUser(
@@ -78,6 +76,7 @@ export async function proxy(request: NextRequest) {
       return res
     }
 
+    const jwtSecret = getJwtSecret()
     try {
       await jwtVerify(impersonationToken, jwtSecret, { issuer: 'learnmore-admin' })
       // Token 有效 → 继续后续逻辑

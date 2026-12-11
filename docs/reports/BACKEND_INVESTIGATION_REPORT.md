@@ -416,7 +416,7 @@ User.status = 'BANNED'  // 自动视同未登录
 
 ```typescript
 const stripe = new Stripe(
-  process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder',
+  process.env.STRIPE_SECRET_KEY!,
   { apiVersion: '2025-12-15.clover' }
 )
 ```

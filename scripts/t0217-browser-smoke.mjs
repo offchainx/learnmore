@@ -7,6 +7,12 @@ import { config as loadEnv } from 'dotenv'
 loadEnv({ path: '.env.local' })
 loadEnv({ path: '.env' })
 
+const password = process.env.T021_STUDENT_PASSWORD
+if (!password) {
+  console.error('Missing T021_STUDENT_PASSWORD')
+  process.exit(1)
+}
+
 const baseURL = 'http://127.0.0.1:3000'
 const outDir = path.join(process.cwd(), '.codex', 'specs', '2026-02-09-release-p0-public-paid', 'p0-05-sitewide-real-data-closeout', 'evidence', 'T021-browser-20260410')
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -90,7 +96,7 @@ await visit('leaderboard-guest', '/dashboard/leaderboard')
 await visit('achievements-guest', '/dashboard/achievements')
 await visit('settings-guest', '/dashboard/settings')
 
-const authSession = await buildAuthCookies('student_ui_test@learnmore.com', 'Password123!')
+const authSession = await buildAuthCookies('student_ui_test@learnmore.com', password)
 await page.context().addCookies(authSession.cookies)
 results.push({
   name: 'auth-session',

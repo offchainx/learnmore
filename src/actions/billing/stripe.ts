@@ -1,6 +1,6 @@
 'use server';
 
-import { stripe } from '@/lib/stripe';
+import { getStripe } from '@/lib/stripe';
 import { getCurrentUser } from '@/actions/user/auth';
 import prisma from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
@@ -205,6 +205,7 @@ export async function createCheckoutSession(
 
   // 1. Find or Create Stripe Customer
   try {
+    const stripe = getStripe();
     let customerId: string;
     if (user.stripeCustomerId) {
       customerId = user.stripeCustomerId;
@@ -347,7 +348,7 @@ export async function cancelSubscriptionAction(): Promise<CancelSubscriptionResu
   }
 
   try {
-    const updated = await stripe.subscriptions.update(user.stripeSubscriptionId, {
+    const updated = await getStripe().subscriptions.update(user.stripeSubscriptionId, {
       cancel_at_period_end: true,
     });
 
@@ -368,7 +369,7 @@ export async function cancelSubscriptionAction(): Promise<CancelSubscriptionResu
       console.error('[Stripe] cancel subscription database update failed', dbError);
 
       try {
-        await stripe.subscriptions.update(user.stripeSubscriptionId, {
+        await getStripe().subscriptions.update(user.stripeSubscriptionId, {
           cancel_at_period_end: false,
         });
       } catch (rollbackError) {

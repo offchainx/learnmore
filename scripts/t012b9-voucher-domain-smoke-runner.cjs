@@ -2,6 +2,16 @@ const assert = require('node:assert/strict')
 const { createClient } = require('@supabase/supabase-js')
 const { PrismaClient, UserRole } = require('@prisma/client')
 const Stripe = require('stripe')
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load dotenv synchronously in this CommonJS entry point.
+const dotenv = require('dotenv')
+
+dotenv.config({ path: ['.env.local', '.env'], quiet: true })
+
+const password = process.env.T021_STUDENT_PASSWORD
+if (!password) {
+  console.error('Missing T021_STUDENT_PASSWORD')
+  process.exit(1)
+}
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -97,7 +107,6 @@ async function sendWebhook(eventPayload) {
 
 async function createTempAuthUser(prefix, role) {
   const email = `${prefix}-${Date.now()}@learnmore.test`
-  const password = 'Password123!'
 
   const { data, error } = await supabase.auth.admin.createUser({
     email,

@@ -1,9 +1,14 @@
+import 'dotenv/config'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium } from 'playwright'
 
 const BASE_URL = process.env.T021_BASE_URL || 'http://127.0.0.1:3000'
-const PASSWORD = process.env.T021_STUDENT_PASSWORD || 'Password123!'
+const PASSWORD = process.env.T021_STUDENT_PASSWORD
+if (!PASSWORD) {
+  console.error('Missing T021_STUDENT_PASSWORD')
+  process.exit(1)
+}
 const STUDENT_UI_EMAIL = 'student_ui_test@learnmore.com'
 const STUDENT_LOW_DATA_EMAIL = 'student1@mail.com'
 const BATCH = `T021-local-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`

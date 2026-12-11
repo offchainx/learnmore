@@ -55,11 +55,10 @@ A comprehensive online education platform for middle school students.
    pnpm install
    ```
 
-3. **Configure Environment Variables**
-   Copy `.env.example` to `.env.local` and fill in your Supabase credentials.
+3. **配置环境变量**
 
    ```bash
-   cp .env.example .env.local
+   cp .env.example .env
    ```
 
 4. **Run the development server**
@@ -76,3 +75,9 @@ See `.env.example` for the required environment variables:
 - `NEXT_PUBLIC_SUPABASE_URL`: Supabase URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase Anon Key
 - `SUPABASE_SERVICE_ROLE_KEY`: Supabase Service Role Key (Server-side only)
+
+### 本地密钥与 CI 扫描
+
+从 `.env.example` 复制生成本地 `.env`，在 `.env` 中填写密钥。提交代码时只提交占位符模板。每次推送或发起拉取请求，CI 都会运行 Gitleaks，扫描当前文件树和本次新增的提交，扫描日志会遮盖匹配到的密钥。
+
+本地开发如需测试管理员「伪装登录」，必须设置 `JWT_SECRET` 或 `SUPABASE_JWT_SECRET`，否则开发环境会使用进程内随机密钥，签发和校验可能不一致。

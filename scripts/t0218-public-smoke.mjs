@@ -4,8 +4,8 @@ import { config as loadEnv } from 'dotenv'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-loadEnv({ path: '.env.local' })
-loadEnv({ path: '.env' })
+loadEnv({ path: '.env.local', quiet: true })
+loadEnv({ path: '.env', quiet: true })
 
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3000'
 const OUT_DIR = path.join(
@@ -216,7 +216,7 @@ async function submitRegisterForm(page, email, password, referralCode = '') {
   }
 }
 
-async function submitResetPassword(page, email, newPassword = 'T0218Reset123!') {
+async function submitResetPassword(page, email, newPassword) {
   await page.goto(`${BASE_URL}/reset-password`, {
     waitUntil: 'domcontentloaded',
     timeout: 30000,
@@ -282,10 +282,16 @@ async function applyVoucher(page, voucherCode) {
 }
 
 async function main() {
+  const tempPassword = process.env.T0218_TEST_PASSWORD
+  if (!tempPassword) {
+    console.error('T0218_TEST_PASSWORD')
+    process.exitCode = 1
+    return
+  }
+
   await ensureDir()
   const samples = await getSamples()
   const tempEmail = `codex.t0218.${Date.now()}@learnmore.test`
-  const tempPassword = 'T0218Smoke123!'
   const browser = await chromium.launch({ headless: true })
   const startedAt = Date.now()
   const logStep = async (name, fn) => {
@@ -348,7 +354,7 @@ async function main() {
 
   report.publicResults.push(await logStep('help-feedback-modal', () => openFeedbackModal(guestPage)))
   report.publicResults.push(await logStep('contact-submit', () => submitContactForm(guestPage, tempEmail)))
-  report.publicResults.push(await logStep('reset-request', () => submitResetPassword(resetPage, tempEmail)))
+  report.publicResults.push(await logStep('reset-request', () => submitResetPassword(resetPage, tempEmail, tempPassword)))
 
   report.publicResults.push(await logStep('register-submit', () => submitRegisterForm(guestPage, tempEmail, tempPassword)))
 

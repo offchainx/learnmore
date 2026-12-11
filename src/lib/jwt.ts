@@ -5,9 +5,27 @@
 
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose'
 
-// 使用环境变量中的密钥，回退到 Supabase JWT Secret
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SUPABASE_JWT_SECRET || 'fallback-secret-for-dev'
-const secret = new TextEncoder().encode(JWT_SECRET)
+const processGlobal = globalThis as typeof globalThis & {
+  learnMoreDevelopmentJwtSecret?: Uint8Array
+}
+
+export function getJwtSecret(): Uint8Array {
+  const configuredSecret = process.env.JWT_SECRET || process.env.SUPABASE_JWT_SECRET
+  if (configuredSecret) {
+    return new TextEncoder().encode(configuredSecret)
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Missing JWT_SECRET or SUPABASE_JWT_SECRET')
+  }
+
+  if (!processGlobal.learnMoreDevelopmentJwtSecret) {
+    console.warn('Missing JWT_SECRET or SUPABASE_JWT_SECRET. Using a temporary development JWT key.')
+    processGlobal.learnMoreDevelopmentJwtSecret = crypto.getRandomValues(new Uint8Array(32))
+  }
+
+  return processGlobal.learnMoreDevelopmentJwtSecret
+}
 
 export interface ImpersonationTokenPayload extends JWTPayload {
   sessionId: string
@@ -36,7 +54,7 @@ export async function signImpersonationToken(payload: {
     .setExpirationTime(payload.exp)
     .setIssuer('learnmore-admin')
     .setSubject(payload.targetUserId)
-    .sign(secret)
+    .sign(getJwtSecret())
 
   return token
 }
@@ -47,6 +65,8 @@ export async function signImpersonationToken(payload: {
 export async function verifyImpersonationToken(
   token: string
 ): Promise<ImpersonationTokenPayload | null> {
+  const secret = getJwtSecret()
+
   try {
     const { payload } = await jwtVerify(token, secret, {
       issuer: 'learnmore-admin',
